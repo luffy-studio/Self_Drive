@@ -89,7 +89,7 @@ namespace SelfDriveLauncher
                     }
                 }
 
-                // If standalone on Desktop or Downloads, avoid cluttering
+                // If standalone on Desktop or Downloads without drive.py, use a dedicated folder
                 if (!File.Exists(Path.Combine(projectDir, "drive.py")))
                 {
                     string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop).TrimEnd('\\', '/');
@@ -108,13 +108,10 @@ namespace SelfDriveLauncher
 
                 LogFile = Path.Combine(projectDir, "SelfDrive_debug.log");
 
-                // Check: Are all components present (code, model, simulator)?
-                bool hasSimulator = File.Exists(Path.Combine(projectDir, "Udasity_simulator", "Default Windows desktop 64-bit.exe"));
-                bool hasCode = File.Exists(Path.Combine(projectDir, "drive.py")) &&
-                               File.Exists(Path.Combine(projectDir, "model", "model.h5")) &&
-                               hasSimulator;
+                // Check if code is already present: if drive.py exists, we DO NOT download from GitHub!
+                bool hasCode = File.Exists(Path.Combine(projectDir, "drive.py"));
 
-                // If code or simulator is missing, or reinstall requested -> Auto-download & install!
+                // Only download if code is completely missing or user explicitly passed --reinstall
                 if (forceReinstall || !hasCode)
                 {
                     Console.ForegroundColor = ConsoleColor.Cyan;
@@ -130,7 +127,7 @@ namespace SelfDriveLauncher
                     else
                     {
                         Console.ForegroundColor = ConsoleColor.Green;
-                        Console.WriteLine("[INFO] Setup required. Automatically installing Code, ML Model & Simulator...");
+                        Console.WriteLine("[INFO] First-time setup detected. Setting up SelfDrive automatically...");
                         Console.ResetColor();
                         Console.WriteLine("Target path: " + projectDir + "\n");
                     }
